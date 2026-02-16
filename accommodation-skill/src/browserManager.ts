@@ -1,18 +1,21 @@
-import { chromium } from 'playwright';
+import { chromium, Browser, BrowserContext, LaunchOptions } from 'playwright';
 import fs from 'fs';
 import path from 'path';
 
 const PROFILES_DIR = path.join(process.cwd(), 'profiles');
 
 export class BrowserManager {
-    constructor(profileName = 'default') {
+    private profileName: string;
+    private profilePath: string;
+    private browser: Browser | null = null;
+    private context: BrowserContext | null = null;
+
+    constructor(profileName: string = 'default') {
         this.profileName = profileName;
         this.profilePath = path.join(PROFILES_DIR, profileName);
-        this.browser = null;
-        this.context = null;
     }
 
-    async ensureProfile() {
+    async ensureProfile(): Promise<void> {
         if (!fs.existsSync(PROFILES_DIR)) {
             fs.mkdirSync(PROFILES_DIR, { recursive: true });
         }
@@ -21,7 +24,7 @@ export class BrowserManager {
         }
     }
 
-    async launch(options = {}) {
+    async launch(options: LaunchOptions = {}): Promise<BrowserContext> {
         await this.ensureProfile();
 
         const contextOptions = {
@@ -29,10 +32,10 @@ export class BrowserManager {
             viewport: { width: 1280, height: 720 },
             locale: 'en-US',
             timezoneId: 'America/New_York',
-            ...options.context
+            ...options
         };
 
-        const launchOptions = {
+        const launchOptions: LaunchOptions = {
             headless: false,
             channel: 'chromium',
             args: [
@@ -53,10 +56,10 @@ export class BrowserManager {
         if (!this.context) {
             await this.launch();
         }
-        return await this.context.newPage();
+        return await this.context!.newPage();
     }
 
-    async close() {
+    async close(): Promise<void> {
         if (this.context) {
             await this.context.close();
             this.context = null;
@@ -64,11 +67,11 @@ export class BrowserManager {
         this.browser = null;
     }
 
-    getContext() {
+    getContext(): BrowserContext | null {
         return this.context;
     }
 
-    getBrowser() {
+    getBrowser(): Browser | null {
         return this.browser;
     }
 }

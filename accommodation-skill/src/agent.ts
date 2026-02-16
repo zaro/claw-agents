@@ -2,21 +2,39 @@ import { BrowserManager } from './browserManager.js';
 import { BookingScraper } from './sites/bookingScraper.js';
 import { AgodaScraper } from './sites/agodaScraper.js';
 import { TripScraper } from './sites/tripScraper.js';
+import { BaseScraper, LoginResult, SearchResult, PropertyDetails } from './sites/baseScraper.js';
 
-const SCRAPER_CLASSES = {
+const SCRAPER_CLASSES: Record<string, new (browserManager: BrowserManager) => BaseScraper> = {
     'booking.com': BookingScraper,
     'agoda.com': AgodaScraper,
     'trip.com': TripScraper
 };
 
-class AccommodationAgent {
-    constructor(profileName = 'accommodation-skill') {
+export interface ComparisonResult {
+    success: boolean;
+    source: {
+        site: string;
+        url: string;
+        title: string;
+        location: string;
+        price: string;
+    };
+    results: Record<string, SearchResult>;
+    message?: string;
+}
+
+export class AccommodationAgent {
+    private browserManager: BrowserManager;
+    private scrapers: Record<string, BaseScraper>;
+    private initialized: boolean;
+
+    constructor(profileName: string = 'accommodation-skill') {
         this.browserManager = new BrowserManager(profileName);
         this.scrapers = {};
         this.initialized = false;
     }
 
-    async initialize() {
+    async initialize(): Promise<void> {
         if (this.initialized) return;
         
         await this.browserManager.launch({ headless: false });
@@ -30,7 +48,7 @@ class AccommodationAgent {
         this.initialized = true;
     }
 
-    async login(site, email) {
+    async login(site: string, email: string): Promise<LoginResult> {
         await this.initialize();
         
         const scraper = this.scrapers[site];
@@ -41,7 +59,7 @@ class AccommodationAgent {
         return await scraper.login(email);
     }
 
-    async verifyOTP(site, otp) {
+    async verifyOTP(site: string, otp: string): Promise<LoginResult> {
         const scraper = this.scrapers[site];
         if (!scraper) {
             return { success: false, message: `Site ${site} not supported` };
@@ -50,28 +68,32 @@ class AccommodationAgent {
         return await scraper.verifyOTP(otp);
     }
 
-    async search(location, startDate, endDate) {
+    async search(location: string, startDate: string, endDate: string): Promise<Record<string, SearchResult>> {
         await this.initialize();
         
-        const results = {};
+        const results: Record<string, SearchResult> = {};
         
         for (const [site, scraper] of Object.entries(this.scrapers)) {
             try {
                 const searchResults = await scraper.search(location, startDate, endDate);
                 results[site] = searchResults;
             } catch (error) {
-                results[site] = { success: false, message: error.message, results: [] };
+                results[site] = { 
+                    success: false, 
+                    message: error instanceof Error ? error.message : 'Unknown error', 
+                    results: [] 
+                };
             }
         }
         
         return results;
     }
 
-    async compare(propertyUrl) {
+    async compare(propertyUrl: string): Promise<ComparisonResult> {
         await this.initialize();
         
-        let sourceSite = null;
-        let sourceScraper = null;
+        let sourceSite: string | null = null;
+        let sourceScraper: BaseScraper | null = null;
         
         for (const [site, scraper] of Object.entries(this.scrapers)) {
             if (propertyUrl.includes(site)) {
@@ -81,25 +103,26 @@ class AccommodationAgent {
             }
         }
         
-        if (!sourceScraper) {
-            return { success: false, message: 'Could not identify the site from the URL' };
+        if (!sourceScraper || !sourceSite) {
+            return { success: false, message: 'Could not identify the site from the URL', source: { site: '', url: '', title: '', location: '', price: '' }, results: {} };
         }
         
         const details = await sourceScraper.getPropertyDetails(propertyUrl);
         
         if (!details.success) {
-            return { success: false, message: `Failed to get property details: ${details.message}` };
+            return { success: false, message: `Failed to get property details: ${details.message}`, source: { site: sourceSite, url: propertyUrl, title: '', location: '', price: '' }, results: {} };
         }
         
         const { title, location, price: sourcePrice } = details;
         
-        const comparison = {
+        const comparison: ComparisonResult = {
+            success: true,
             source: {
                 site: sourceSite,
                 url: propertyUrl,
-                title,
-                location,
-                price: sourcePrice
+                title: title || '',
+                location: location || '',
+                price: sourcePrice || ''
             },
             results: {}
         };
@@ -108,17 +131,21 @@ class AccommodationAgent {
             if (site === sourceSite) continue;
             
             try {
-                const searchResults = await scraper.searchByPropertyName(title, location, '', '');
+                const searchResults = await scraper.searchByPropertyName(title || '', location || '', '', '');
                 comparison.results[site] = searchResults;
             } catch (error) {
-                comparison.results[site] = { success: false, message: error.message };
+                comparison.results[site] = { 
+                    success: false, 
+                    message: error instanceof Error ? error.message : 'Unknown error', 
+                    results: [] 
+                };
             }
         }
         
         return comparison;
     }
 
-    async close() {
+    async close(): Promise<void> {
         for (const scraper of Object.values(this.scrapers)) {
             await scraper.close();
         }
@@ -127,8 +154,6 @@ class AccommodationAgent {
     }
 }
 
-export { AccommodationAgent };
-
-export async function createAgent(profileName = 'accommodation-skill') {
+export async function createAgent(profileName: string = 'accommodation-skill'): Promise<AccommodationAgent> {
     return new AccommodationAgent(profileName);
 }

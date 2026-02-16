@@ -1,68 +1,59 @@
 import { BaseScraper } from './baseScraper.js';
-
 export class AgodaScraper extends BaseScraper {
     constructor(browserManager) {
         super(browserManager, 'agoda.com');
         this.baseUrl = 'https://www.agoda.com';
     }
-
     async login(email) {
         try {
-            const emailSelector = 'input[placeholder="id@email.com"]'
             await this.goto(this.baseUrl);
             await this.page.waitForTimeout(2000);
-
-            await this.page.click('button[data-element-name="sign-in-button"]');
-            await this.page.waitForNavigation();
-            const frame = this.page.frameLocator('[title="Universal login"]')
-            await frame
-                .getByPlaceholder('id@email.com')
-                .fill(email);            
-
-            await frame.click('button:has-text("Continue")');
+            await this.page.click('button[data-element-name="header-sign-in-cta"]');
+            await this.waitForSelector('input[type="email"], input[name="email"]');
+            const emailInput = await this.page.$('input[type="email"]') || await this.page.$('input[name="email"]');
+            await emailInput.fill(email);
+            await this.click('button[type="submit"], button:has-text("Continue")');
             await this.page.waitForTimeout(2000);
-
             return { success: true, message: 'Email submitted. Please provide the OTP code.' };
-        } catch (error) {
-            return { success: false, message: error.message };
+        }
+        catch (error) {
+            return { success: false, message: error instanceof Error ? error.message : 'Unknown error' };
         }
     }
-
     async verifyOTP(otp) {
         try {
             await this.waitForSelector('input[type="text"][maxlength="1"], input.otp-input');
-            
-            const otpInputs = await this.page.$$('input[type="tel"]');
-            for (let i = 0; i < otp.length && i < otpInputs.length; i++) {
-                await otpInputs[i].type(otp[i]);
+            const otpInputs = await this.page.$$('input[type="text"][maxlength="1"]');
+            if (otpInputs.length === 0) {
+                const otpField = await this.page.$('input.otp-input, input[name="otp"]');
+                if (otpField) {
+                    await otpField.fill(otp);
+                }
             }
-
+            else {
+                for (let i = 0; i < otp.length && i < otpInputs.length; i++) {
+                    await otpInputs[i].fill(otp[i]);
+                }
+            }
             await this.page.waitForTimeout(1000);
-            await this.click('button:has-text("Continue")');
-
+            await this.click('button[type="submit"], button:has-text("Sign In")');
             await this.page.waitForTimeout(3000);
-
-            const isLoggedIn = await this.page.$('button[data-element-name="sign-in-button"]') === null;
+            const isLoggedIn = await this.page.$('button[data-element-name="header-sign-in-cta"]') === null;
             return { success: isLoggedIn, message: isLoggedIn ? 'Login successful' : 'Login failed - invalid OTP' };
-        } catch (error) {
-            return { success: false, message: error.message };
+        }
+        catch (error) {
+            return { success: false, message: error instanceof Error ? error.message : 'Unknown error' };
         }
     }
-
     async search(location, startDate, endDate) {
         try {
             await this.goto(this.baseUrl);
             await this.page.waitForTimeout(2000);
-
             await this.fill('input[placeholder*="Search"]', location);
-
             await this.page.waitForTimeout(500);
-
             await this.click('button[data-selenium="search-button"]');
             await this.page.waitForTimeout(3000);
-
             await this.page.waitForSelector('.PropertyCard', { timeout: 10000 });
-
             const results = await this.page.$$eval('.PropertyCard', (cards) => {
                 return cards.slice(0, 5).map(card => {
                     const title = card.querySelector('.PropertyCard__title')?.textContent?.trim() || '';
@@ -73,32 +64,28 @@ export class AgodaScraper extends BaseScraper {
                     return { title, location, price, link, rating };
                 });
             });
-
             return { success: true, results };
-        } catch (error) {
-            return { success: false, message: error.message, results: [] };
+        }
+        catch (error) {
+            return { success: false, message: error instanceof Error ? error.message : 'Unknown error', results: [] };
         }
     }
-
     async getPropertyDetails(url) {
         try {
             await this.goto(url);
             await this.page.waitForTimeout(3000);
-
             const details = await this.page.evaluate(() => {
                 const title = document.querySelector('h1')?.textContent?.trim() || '';
                 const location = document.querySelector('[data-element-name="property-address"]')?.textContent?.trim() || '';
                 const price = document.querySelector('[data-element-name="price-summary"]')?.textContent?.trim() || '';
-                
                 return { title, location, price };
             });
-
             return { success: true, ...details, url };
-        } catch (error) {
-            return { success: false, message: error.message };
+        }
+        catch (error) {
+            return { success: false, message: error instanceof Error ? error.message : 'Unknown error', url };
         }
     }
-
     async searchByPropertyName(name, location, startDate, endDate) {
         return await this.search(location, startDate, endDate);
     }

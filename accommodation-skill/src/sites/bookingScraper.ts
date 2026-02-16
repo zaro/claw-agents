@@ -1,0 +1,101 @@
+import { BaseScraper, LoginResult, SearchResult, PropertyDetails } from './baseScraper.js';
+import { BrowserManager } from '../browserManager.js';
+
+export class BookingScraper extends BaseScraper {
+    constructor(browserManager: BrowserManager) {
+        super(browserManager, 'booking.com');
+        this.baseUrl = 'https://www.booking.com';
+    }
+
+    async login(email: string): Promise<LoginResult> {
+        try {
+            await this.goto(this.baseUrl);
+            await this.page!.waitForTimeout(2000);
+
+            await this.page!.click('a[data-testid="header-sign-in-button"], [data-testid="header-sign-in-button"]');
+            await this.waitForSelector('input[name="email"]');
+
+            await this.fill('input[name="email"]', email);
+            await this.click('button[type="submit"]');
+
+            await this.page!.waitForTimeout(2000);
+            return { success: true, message: 'Email submitted. Please provide the OTP code.' };
+        } catch (error) {
+            return { success: false, message: error instanceof Error ? error.message : 'Unknown error' };
+        }
+    }
+
+    async verifyOTP(otp: string): Promise<LoginResult> {
+        try {
+            await this.waitForSelector('input[name="otp"]');
+            await this.fill('input[name="otp"]', otp);
+            await this.click('button[type="submit"]');
+
+            await this.page!.waitForTimeout(3000);
+
+            const isLoggedIn = await this.page!.$('a[data-testid="header-sign-in-button"], [data-testid="header-sign-in-button"]') === null;
+            return { success: isLoggedIn, message: isLoggedIn ? 'Login successful' : 'Login failed - invalid OTP' };
+        } catch (error) {
+            return { success: false, message: error instanceof Error ? error.message : 'Unknown error' };
+        }
+    }
+
+    async search(location: string, startDate: string, endDate: string): Promise<SearchResult> {
+        try {
+            await this.goto(this.baseUrl);
+            await this.page!.waitForTimeout(2000);
+
+            await this.fill('input[name="ss"]', location);
+
+            await this.page!.click('button[data-testid="date-format-field-d2"]');
+            await this.page!.waitForTimeout(500);
+
+            await this.fill('input[name="checkin"]', startDate);
+            await this.fill('input[name="checkout"]', endDate);
+
+            await this.click('button[data-testid="search-button"]');
+            await this.page!.waitForTimeout(3000);
+
+            await this.page!.waitForSelector('[data-testid="property-card"]', { timeout: 10000 });
+
+            const results = await this.page!.$$eval('[data-testid="property-card"]', (cards): SearchResult['results'] => {
+                return cards.slice(0, 5).map(card => {
+                    const title = card.querySelector('[data-testid="title"]')?.textContent?.trim() || '';
+                    const location = card.querySelector('[data-testid="subtitle"]')?.textContent?.trim() || '';
+                    const price = card.querySelector('[data-testid="price-and-discounted-price"]')?.textContent?.trim() || '';
+                    const link = card.querySelector('a')?.href || '';
+                    const rating = card.querySelector('[data-testid="review-score"]')?.textContent?.trim() || '';
+                    return { title, location, price, link, rating };
+                });
+            });
+
+            return { success: true, results };
+        } catch (error) {
+            return { success: false, message: error instanceof Error ? error.message : 'Unknown error', results: [] };
+        }
+    }
+
+    async getPropertyDetails(url: string): Promise<PropertyDetails> {
+        try {
+            await this.goto(url);
+            await this.page!.waitForTimeout(3000);
+
+            const details = await this.page!.evaluate(() => {
+                const title = document.querySelector('h2[data-testid="title"]')?.textContent?.trim() || '';
+                const location = document.querySelector('[data-testid="location"]')?.textContent?.trim() || '';
+                const priceEl = document.querySelector('[data-testid="price-and-discounted-price"]');
+                const price = priceEl?.textContent?.trim() || '';
+                
+                return { title, location, price };
+            });
+
+            return { success: true, ...details, url };
+        } catch (error) {
+            return { success: false, message: error instanceof Error ? error.message : 'Unknown error', url };
+        }
+    }
+
+    async searchByPropertyName(name: string, location: string, startDate: string, endDate: string): Promise<SearchResult> {
+        return await this.search(location, startDate, endDate);
+    }
+}
