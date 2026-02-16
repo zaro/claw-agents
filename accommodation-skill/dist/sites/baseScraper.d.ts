@@ -43,6 +43,8 @@ export declare abstract class BaseScraper {
     }): Promise<void>;
     protected click(selector: string): Promise<void>;
     protected fill(selector: string, value: string): Promise<void>;
+    protected typeByPlaceholder(placeholder: string, value: string): Promise<void>;
+    protected typeByAriaLabel(label: string, value: string): Promise<void>;
     protected getText(selector: string): Promise<string | null>;
     protected getAttribute(selector: string, attribute: string): Promise<string | null>;
     protected goto(url: string): Promise<void>;

@@ -3,4 +3,4 @@ export { AgodaScraper } from './sites/agodaScraper.js';
 export { TripScraper } from './sites/tripScraper.js';
 export { BrowserManager } from './browserManager.js';
 export { AccommodationAgent, createAgent } from './agent.js';
-export { BaseScraper } from './sites/baseScraper.js';
+export { DEFAULT_PROFILE_NAME } from './config.js';

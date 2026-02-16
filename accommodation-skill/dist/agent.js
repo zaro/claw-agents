@@ -2,6 +2,7 @@ import { BrowserManager } from './browserManager.js';
 import { BookingScraper } from './sites/bookingScraper.js';
 import { AgodaScraper } from './sites/agodaScraper.js';
 import { TripScraper } from './sites/tripScraper.js';
+import { DEFAULT_PROFILE_NAME } from './config.js';
 const SCRAPER_CLASSES = {
     'booking.com': BookingScraper,
     'agoda.com': AgodaScraper,
@@ -115,6 +116,6 @@ export class AccommodationAgent {
         this.initialized = false;
     }
 }
-export async function createAgent(profileName = 'accommodation-skill') {
+export async function createAgent(profileName = DEFAULT_PROFILE_NAME) {
     return new AccommodationAgent(profileName);
 }

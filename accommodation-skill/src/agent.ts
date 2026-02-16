@@ -155,6 +155,6 @@ export class AccommodationAgent {
     }
 }
 
-export async function createAgent(profileName: string = DEFAULT_PROFILE_NAME): Promise<AccommodationAgent> {
-    return new AccommodationAgent(profileName);
+export async function createAgent(profileName?: string | undefined): Promise<AccommodationAgent> {
+    return new AccommodationAgent(profileName ??  DEFAULT_PROFILE_NAME);
 }

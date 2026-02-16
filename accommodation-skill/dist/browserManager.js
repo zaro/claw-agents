@@ -1,13 +1,14 @@
 import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
+import { DEFAULT_PROFILE_NAME } from './config.js';
 const PROFILES_DIR = path.join(process.cwd(), 'profiles');
 export class BrowserManager {
     profileName;
     profilePath;
     browser = null;
     context = null;
-    constructor(profileName = 'default') {
+    constructor(profileName = DEFAULT_PROFILE_NAME) {
         this.profileName = profileName;
         this.profilePath = path.join(PROFILES_DIR, profileName);
     }

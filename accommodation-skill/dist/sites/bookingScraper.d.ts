@@ -1,6 +1,7 @@
 import { BaseScraper, LoginResult, SearchResult, PropertyDetails } from './baseScraper.js';
 import { BrowserManager } from '../browserManager.js';
 export declare class BookingScraper extends BaseScraper {
+    LOGIN_BUTTON_SELECTOR: string;
     constructor(browserManager: BrowserManager);
     login(email: string): Promise<LoginResult>;
     verifyOTP(otp: string): Promise<LoginResult>;

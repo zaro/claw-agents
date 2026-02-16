@@ -1,5 +1,6 @@
 import { BaseScraper } from './baseScraper.js';
 export class BookingScraper extends BaseScraper {
+    LOGIN_BUTTON_SELECTOR = 'a[data-testid="header-sign-in-button"]';
     constructor(browserManager) {
         super(browserManager, 'booking.com');
         this.baseUrl = 'https://www.booking.com';
@@ -8,9 +9,9 @@ export class BookingScraper extends BaseScraper {
         try {
             await this.goto(this.baseUrl);
             await this.page.waitForTimeout(2000);
-            await this.page.click('a[data-testid="header-sign-in-button"], [data-testid="header-sign-in-button"]');
-            await this.waitForSelector('input[name="email"]');
-            await this.fill('input[name="email"]', email);
+            await this.page.click(this.LOGIN_BUTTON_SELECTOR);
+            await this.waitForSelector('input[name="username"]');
+            await this.fill('input[name="username"]', email);
             await this.click('button[type="submit"]');
             await this.page.waitForTimeout(2000);
             return { success: true, message: 'Email submitted. Please provide the OTP code.' };
@@ -21,11 +22,14 @@ export class BookingScraper extends BaseScraper {
     }
     async verifyOTP(otp) {
         try {
-            await this.waitForSelector('input[name="otp"]');
-            await this.fill('input[name="otp"]', otp);
+            await this.waitForSelector('input[name="code_0"]');
+            for (let i = 0; i < 6; i++) {
+                await this.fill(`input[name="code_${i}"]`, otp[i]);
+                await this.page.waitForTimeout(70 + Math.random() * 130);
+            }
             await this.click('button[type="submit"]');
-            await this.page.waitForTimeout(3000);
-            const isLoggedIn = await this.page.$('a[data-testid="header-sign-in-button"], [data-testid="header-sign-in-button"]') === null;
+            await this.page.waitForLoadState('networkidle');
+            const isLoggedIn = await this.page.$(this.LOGIN_BUTTON_SELECTOR) === null;
             return { success: isLoggedIn, message: isLoggedIn ? 'Login successful' : 'Login failed - invalid OTP' };
         }
         catch (error) {

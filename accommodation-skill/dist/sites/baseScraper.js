@@ -26,6 +26,12 @@ export class BaseScraper {
     async fill(selector, value) {
         await this.page.fill(selector, value);
     }
+    async typeByPlaceholder(placeholder, value) {
+        await this.page?.getByPlaceholder(placeholder).pressSequentially(value);
+    }
+    async typeByAriaLabel(label, value) {
+        await this.page?.locator(`[aria-label="${label}"]`).pressSequentially(value);
+    }
     async getText(selector) {
         return await this.page.textContent(selector);
     }
@@ -34,5 +40,6 @@ export class BaseScraper {
     }
     async goto(url) {
         await this.page.goto(url, { waitUntil: 'networkidle' });
+        await this.page.bringToFront();
     }
 }
