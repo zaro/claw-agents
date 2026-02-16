@@ -16,36 +16,36 @@ This skill provides tools for searching and comparing accommodations across majo
 
 ## Executable Commands
 
-All commands are in the `scripts/` directory. The first optional argument is the profile name (defaults to `default`).
+All commands are in the `scripts/` directory. Use `-p` or `--profile` to specify a profile (optional, defaults to `default`).
 
 ### Open Browser
 ```bash
-./scripts/open [profile]
-# Example: ./scripts/open accommodation
+./scripts/open [-p profile]
+# Example: ./scripts/open -p accommodation
 ```
 
 ### Login
 ```bash
-./scripts/login [profile] <site> <email>
-# Example: ./scripts/login booking.com user@example.com
+./scripts/login [-p profile] <site> <email>
+# Example: ./scripts/login -p accommodation booking.com user@example.com
 ```
 
 ### Verify OTP
 ```bash
-./scripts/verify [profile] <site> <otp>
-# Example: ./scripts/verify booking.com 123456
+./scripts/verify [-p profile] <site> <otp>
+# Example: ./scripts/verify -p accommodation booking.com 123456
 ```
 
 ### Search
 ```bash
-./scripts/search [profile] <location> <startDate> <endDate>
-# Example: ./scripts/search Paris 2026-03-01 2026-03-07
+./scripts/search [-p profile] <location> <startDate> <endDate>
+# Example: ./scripts/search -p accommodation Paris 2026-03-01 2026-03-07
 ```
 
 ### Compare
 ```bash
-./scripts/compare [profile] <propertyUrl>
-# Example: ./scripts/compare "https://www.booking.com/hotel/paris"
+./scripts/compare [-p profile] <propertyUrl>
+# Example: ./scripts/compare -p accommodation "https://www.booking.com/hotel/paris"
 ```
 
 ## Output Format

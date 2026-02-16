@@ -1,16 +1,28 @@
 #!/usr/bin/env node
+import { parseArgs } from 'node:util';
 import { createAgent } from '../src/index.js';
 
-const profileName = process.argv[2] || undefined;
-const site = process.argv[3];
-const email = process.argv[4];
+async function main() {
+    const { positionals, values } = parseArgs({
+        options: {
+            profile: { type: 'string', short: 'p' },
+        },
+        allowPositionals: true,
+    });
 
-if (!site || !email) {
-    console.error('Usage: login <site> <email>');
-    console.error('Example: login booking.com user@example.com');
-    process.exit(1);
+    const profileName = values.profile;
+    const site = positionals[0];
+    const email = positionals[1];
+
+    if (!site || !email) {
+        console.error('Usage: login [-p profile] <site> <email>');
+        console.error('Example: login -p accommodation booking.com user@example.com');
+        process.exit(1);
+    }
+
+    const agent = await createAgent(profileName);
+    const result = await agent.login(site, email);
+    console.log(JSON.stringify(result, null, 2));
 }
 
-const agent = await createAgent(profileName);
-const result = await agent.login(site, email);
-console.log(JSON.stringify(result, null, 2));
+main().catch(console.error);

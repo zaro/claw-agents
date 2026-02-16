@@ -1,18 +1,30 @@
 #!/usr/bin/env node
+import { parseArgs } from 'node:util';
 import { createAgent } from '../src/index.js';
 
-const profileName = process.argv[2] || undefined;
-const location = process.argv[3];
-const startDate = process.argv[4];
-const endDate = process.argv[5];
+async function main() {
+    const { positionals, values } = parseArgs({
+        options: {
+            profile: { type: 'string', short: 'p' },
+        },
+        allowPositionals: true,
+    });
 
-if (!location || !startDate || !endDate) {
-    console.error('Usage: search <location> <startDate> <endDate>');
-    console.error('Example: search Paris 2026-03-01 2026-03-07');
-    process.exit(1);
+    const profileName = values.profile;
+    const location = positionals[0];
+    const startDate = positionals[1];
+    const endDate = positionals[2];
+
+    if (!location || !startDate || !endDate) {
+        console.error('Usage: search [-p profile] <location> <startDate> <endDate>');
+        console.error('Example: search -p accommodation Paris 2026-03-01 2026-03-07');
+        process.exit(1);
+    }
+
+    const agent = await createAgent(profileName);
+    const results = await agent.search(location, startDate, endDate);
+    console.log(JSON.stringify(results, null, 2));
+    await agent.close();
 }
 
-const agent = await createAgent(profileName);
-const results = await agent.search(location, startDate, endDate);
-console.log(JSON.stringify(results, null, 2));
-await agent.close();
+main().catch(console.error);

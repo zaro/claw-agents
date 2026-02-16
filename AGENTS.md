@@ -25,7 +25,7 @@ npx tsx test-login-1.ts
 ### Open Browser for Manual Interaction
 ```bash
 ./scripts/open                    # Open browser with 'default' profile
-./scripts/open accommodation     # Open browser with 'accommodation' profile
+./scripts/open -p accommodation   # Open browser with 'accommodation' profile
 ```
 
 ## Code Style Guidelines
@@ -149,14 +149,14 @@ accommodation-skill/
 
 ## Executable Commands (scripts/)
 
-All commands output JSON and accept an optional profile name as first argument:
+All commands output JSON. Profile is optional via `-p` or `--profile` flag (defaults to `default`):
 
 ```bash
-./scripts/open [profile]                    # Open browser
-./scripts/login [profile] <site> <email>    # Login
-./scripts/verify [profile] <site> <otp>      # Verify OTP
-./scripts/search [profile] <loc> <start> <end>  # Search
-./scripts/compare [profile] <url>             # Compare property
+./scripts/open [-p profile]                              # Open browser
+./scripts/login [-p profile] <site> <email>             # Login
+./scripts/verify [-p profile] <site> <otp>               # Verify OTP
+./scripts/search [-p profile] <loc> <start> <end>        # Search
+./scripts/compare [-p profile] <url>                     # Compare property
 ```
 
 ## Common Patterns

@@ -1,16 +1,28 @@
 #!/usr/bin/env node
+import { parseArgs } from 'node:util';
 import { createAgent } from '../src/index.js';
 
-const profileName = process.argv[2] || undefined;
-const propertyUrl = process.argv[3];
+async function main() {
+    const { positionals, values } = parseArgs({
+        options: {
+            profile: { type: 'string', short: 'p' },
+        },
+        allowPositionals: true,
+    });
 
-if (!propertyUrl) {
-    console.error('Usage: compare <propertyUrl>');
-    console.error('Example: compare "https://www.booking.com/hotel/paris"');
-    process.exit(1);
+    const profileName = values.profile;
+    const propertyUrl = positionals[0];
+
+    if (!propertyUrl) {
+        console.error('Usage: compare [-p profile] <propertyUrl>');
+        console.error('Example: compare -p accommodation "https://www.booking.com/hotel/paris"');
+        process.exit(1);
+    }
+
+    const agent = await createAgent(profileName);
+    const result = await agent.compare(propertyUrl);
+    console.log(JSON.stringify(result, null, 2));
+    await agent.close();
 }
 
-const agent = await createAgent(profileName);
-const result = await agent.compare(propertyUrl);
-console.log(JSON.stringify(result, null, 2));
-await agent.close();
+main().catch(console.error);
