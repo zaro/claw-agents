@@ -13,11 +13,11 @@ async function readInput() {
 }
 
 
-// const SITE = 'booking.com';
-// const EMAIL = 'zarrro@gmail.com'
-
-const SITE = 'trip.com';
+const SITE = 'booking.com';
 const EMAIL = 'zarrro@gmail.com'
+
+// const SITE = 'trip.com';
+// const EMAIL = 'zarrro@gmail.com'
 
 
 const agent = await createAgent('accommodation');
@@ -29,4 +29,4 @@ const otp = await readInput();
 const result = await agent.verifyOTP(SITE, otp)
 
 console.log("done:", result)
-// await agent.close();
+await agent.close();

@@ -36,7 +36,7 @@ export class BookingScraper extends BaseScraper {
 
             await this.click('button[type="submit"]');
 
-            await this.page!.waitForTimeout(3000);
+            await this.page!.waitForLoadState('networkidle');
 
             const isLoggedIn = await this.page!.$(this.LOGIN_BUTTON_SELECTOR) === null;
             return { success: isLoggedIn, message: isLoggedIn ? 'Login successful' : 'Login failed - invalid OTP' };
