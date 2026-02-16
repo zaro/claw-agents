@@ -12,11 +12,11 @@ export class TripScraper extends BaseScraper {
             await this.goto(this.baseUrl);
             await this.page!.waitForTimeout(2000);
 
-            await this.page!.click('.login-btn, [data-testid="login-btn"]');
-            await this.waitForSelector('input[type="email"], input[placeholder*="email"]');
+            await this.page!.click('.mc-lhd-login-btn');
+            await this.waitForSelector('input[placeholder*="email"], input[placeholder*="e-mel"]');
 
-            await this.fill('input[type="email"], input[placeholder*="email"]', email);
-            await this.click('button[type="submit"], .login-submit-btn');
+            await this.fill('input[placeholder*="email"], input[placeholder*="e-mel"]', email);
+            await this.click('button[type="submit"]');
 
             await this.page!.waitForTimeout(2000);
 
@@ -30,17 +30,9 @@ export class TripScraper extends BaseScraper {
         try {
             await this.waitForSelector('input[type="text"], input.otp-input, input[name="code"]');
             
-            const otpInputs = await this.page!.$$('input[type="text"]');
-            if (otpInputs.length > 0) {
-                for (let i = 0; i < otp.length && i < otpInputs.length; i++) {
-                    await otpInputs[i].fill(otp[i]);
-                }
-            } else {
-                const otpField = await this.page!.$('input.otp-input, input[name="code"]');
-                if (otpField) {
-                    await otpField.fill(otp);
-                }
-            }
+            await this.waitForSelector('input[inputmode="numeric"]');
+            
+            await this.typeByAriaLabel("verification code input box", otp);
 
             await this.page!.waitForTimeout(1000);
             await this.click('button[type="submit"], .login-submit-btn');

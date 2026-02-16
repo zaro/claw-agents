@@ -70,6 +70,15 @@ export abstract class BaseScraper {
         await this.page!.fill(selector, value);
     }
 
+    protected async typeByPlaceholder(placeholder: string, value: string): Promise<void> {
+        await this.page?.getByPlaceholder(placeholder).pressSequentially(value);
+    }
+
+    protected async typeByAriaLabel(label: string, value: string): Promise<void> {
+        await this.page?.locator(`[aria-label="${label}"]`).pressSequentially(value);
+    }
+
+
     protected async getText(selector: string): Promise<string | null> {
         return await this.page!.textContent(selector);
     }
@@ -80,5 +89,6 @@ export abstract class BaseScraper {
 
     protected async goto(url: string): Promise<void> {
         await this.page!.goto(url, { waitUntil: 'networkidle' });
+        await this.page!.bringToFront();
     }
 }
