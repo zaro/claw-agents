@@ -1,0 +1,41 @@
+{
+  "name": "accommodation",
+  "version": "1.0.0",
+  "description": "Find accommodation agent skill - browser automation for booking.com, agoda.com, trip.com",
+  "main": "src/agent.js",
+  "type": "module",
+  "skills": [
+    {
+      "name": "login",
+      "description": "Login to a booking site with email OTP",
+      "parameters": {
+        "site": "string - one of: booking.com, agoda.com, trip.com",
+        "email": "string - user email address"
+      }
+    },
+    {
+      "name": "verifyOTP",
+      "description": "Verify the OTP code received via email",
+      "parameters": {
+        "site": "string - one of: booking.com, agoda.com, trip.com",
+        "otp": "string - the OTP code received by email"
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search for accommodations across all supported sites",
+      "parameters": {
+        "location": "string - destination location",
+        "startDate": "string - check-in date (YYYY-MM-DD)",
+        "endDate": "string - check-out date (YYYY-MM-DD)"
+      }
+    },
+    {
+      "name": "compare",
+      "description": "Compare a property across all supported sites",
+      "parameters": {
+        "propertyUrl": "string - URL of the property on one of the supported sites"
+      }
+    }
+  ]
+}

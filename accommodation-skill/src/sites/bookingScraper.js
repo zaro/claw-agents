@@ -1,0 +1,105 @@
+import { BaseScraper } from './baseScraper.js';
+
+export class BookingScraper extends BaseScraper {
+    constructor(browserManager) {
+        super(browserManager, 'booking.com');
+        this.baseUrl = 'https://www.booking.com';
+    }
+
+    async login(email) {
+        try {
+            await this.goto(this.baseUrl);
+            await this.page.waitForTimeout(2000);
+
+            await this.page.click('a[data-testid="header-sign-in-button"]');
+            await this.waitForSelector('input[name="username"]');
+
+            await this.fill('input[name="username"]', email);
+            await this.click('button[type="submit"]');
+
+            await this.page.waitForTimeout(2000);
+            return { success: true, message: 'Email submitted. Please provide the OTP code.' };
+        } catch (error) {
+            return { success: false, message: error.message };
+        }
+    }
+
+    async verifyOTP(otp) {
+        try {
+            const digits = otp.slice(0,6).split('');
+
+            await this.waitForSelector('input[name="code_0"]');
+            for(let i = 0; i < digits.length; i++){
+                await this.fill(`input[name="code_${i}"]`, digits[i]);
+               await this.page.waitForTimeout(70 + Math.random()*130);
+            }
+            await this.click('button[type="submit"]');
+
+            await this.page.waitForTimeout(3000);
+
+            const isLoggedIn = await this.page.$('a[data-testid="header-sign-in-button"]') === null;
+            return { success: isLoggedIn, message: isLoggedIn ? 'Login successful' : 'Login failed - invalid OTP' };
+        } catch (error) {
+            return { success: false, message: error.message };
+        }
+    }
+
+    async search(location, startDate, endDate) {
+        try {
+            await this.goto(this.baseUrl);
+            await this.page.waitForTimeout(2000);
+
+            await this.fill('input[name="ss"]', location);
+
+            await this.page.click('button[data-testid="date-format-field-d2"]');
+            await this.page.waitForTimeout(500);
+
+            await this.fill('input[name="checkin"]', startDate);
+            await this.fill('input[name="checkout"]', endDate);
+
+            await this.click('button[data-testid="search-button"]');
+            await this.page.waitForTimeout(3000);
+
+            await this.page.waitForSelector('[data-testid="property-card"]', { timeout: 10000 });
+
+            const results = await this.page.$$eval('[data-testid="property-card"]', (cards) => {
+                return cards.slice(0, 5).map(card => {
+                    const title = card.querySelector('[data-testid="title"]')?.textContent?.trim() || '';
+                    const location = card.querySelector('[data-testid="subtitle"]')?.textContent?.trim() || '';
+                    const price = card.querySelector('[data-testid="price-and-discounted-price"]')?.textContent?.trim() || '';
+                    const link = card.querySelector('a')?.href || '';
+                    const rating = card.querySelector('[data-testid="review-score"]')?.textContent?.trim() || '';
+                    return { title, location, price, link, rating };
+                });
+            });
+
+            return { success: true, results };
+        } catch (error) {
+            return { success: false, message: error.message, results: [] };
+        }
+    }
+
+    async getPropertyDetails(url) {
+        try {
+            await this.goto(url);
+            await this.page.waitForTimeout(3000);
+
+            const details = await this.page.evaluate(() => {
+                const title = document.querySelector('h2[data-testid="title"]')?.textContent?.trim() || '';
+                const location = document.querySelector('[data-testid="location"]')?.textContent?.trim() || '';
+                const priceEl = document.querySelector('[data-testid="price-and-discounted-price"]');
+                const price = priceEl?.textContent?.trim() || '';
+                
+                return { title, location, price };
+            });
+
+            return { success: true, ...details, url };
+        } catch (error) {
+            return { success: false, message: error.message };
+        }
+    }
+
+    async searchByPropertyName(name, location, startDate, endDate) {
+        return await this.search(location, startDate, endDate);
+    }
+}

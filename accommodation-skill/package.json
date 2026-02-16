@@ -1,0 +1,13 @@
+{
+  "name": "accommodation-skill",
+  "version": "1.0.0",
+  "description": "Find accommodation agent skill - browser automation for booking.com, agoda.com, trip.com",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "playwright": "^1.42.0"
+  }
+}
