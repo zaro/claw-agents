@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+import { createAgent } from '../src/index.js';
+
+const profileName = process.argv[2] || undefined;
+const location = process.argv[3];
+const startDate = process.argv[4];
+const endDate = process.argv[5];
+
+if (!location || !startDate || !endDate) {
+    console.error('Usage: search <location> <startDate> <endDate>');
+    console.error('Example: search Paris 2026-03-01 2026-03-07');
+    process.exit(1);
+}
+
+const agent = await createAgent(profileName);
+const results = await agent.search(location, startDate, endDate);
+console.log(JSON.stringify(results, null, 2));
+await agent.close();

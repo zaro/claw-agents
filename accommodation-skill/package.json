@@ -7,8 +7,7 @@
   "scripts": {
     "test": "tsx test-login-1.ts",
     "build": "tsc",
-    "typecheck": "tsc --noEmit",
-    "open": "tsx open-browser.ts"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "playwright": "^1.42.0"

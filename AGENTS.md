@@ -24,8 +24,8 @@ npx tsx test-login-1.ts
 
 ### Open Browser for Manual Interaction
 ```bash
-npm run open                    # Open browser with 'default' profile
-npm run open -- accommodation   # Open browser with 'accommodation' profile
+./scripts/open                    # Open browser with 'default' profile
+./scripts/open accommodation     # Open browser with 'accommodation' profile
 ```
 
 ## Code Style Guidelines
@@ -129,15 +129,34 @@ accommodation-skill/
 │   ├── index.ts           # Main exports
 │   ├── agent.ts           # AccommodationAgent class
 │   ├── browserManager.ts  # Browser/profile management
+│   ├── config.ts         # Configuration constants
 │   └── sites/
 │       ├── baseScraper.ts     # Abstract base class
 │       ├── bookingScraper.ts
 │       ├── agodaScraper.ts
 │       └── tripScraper.ts
+├── scripts/              # Executable commands
+│   ├── open               # Open browser for manual interaction
+│   ├── login              # Initiate login to a site
+│   ├── verify             # Verify OTP
+│   ├── search             # Search accommodations
+│   └── compare            # Compare property across sites
 ├── profiles/              # Browser profiles (gitignored)
 ├── dist/                  # Compiled output
 ├── package.json
 └── tsconfig.json
+```
+
+## Executable Commands (scripts/)
+
+All commands output JSON and accept an optional profile name as first argument:
+
+```bash
+./scripts/open [profile]                    # Open browser
+./scripts/login [profile] <site> <email>    # Login
+./scripts/verify [profile] <site> <otp>      # Verify OTP
+./scripts/search [profile] <loc> <start> <end>  # Search
+./scripts/compare [profile] <url>             # Compare property
 ```
 
 ## Common Patterns

@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+import { createAgent } from '../src/index.js';
+
+const profileName = process.argv[2] || undefined;
+const site = process.argv[3];
+const email = process.argv[4];
+
+if (!site || !email) {
+    console.error('Usage: login <site> <email>');
+    console.error('Example: login booking.com user@example.com');
+    process.exit(1);
+}
+
+const agent = await createAgent(profileName);
+const result = await agent.login(site, email);
+console.log(JSON.stringify(result, null, 2));

@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+import { createAgent } from '../src/index.js';
+
+const profileName = process.argv[2] || undefined;
+const site = process.argv[3];
+const otp = process.argv[4];
+
+if (!site || !otp) {
+    console.error('Usage: verify <site> <otp>');
+    console.error('Example: verify booking.com 123456');
+    process.exit(1);
+}
+
+const agent = await createAgent(profileName);
+const result = await agent.verifyOTP(site, otp);
+console.log(JSON.stringify(result, null, 2));
