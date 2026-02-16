@@ -22,6 +22,12 @@ To run a single test file, use `tsx` directly:
 npx tsx test-login-1.ts
 ```
 
+### Open Browser for Manual Interaction
+```bash
+npm run open                    # Open browser with 'default' profile
+npm run open -- accommodation   # Open browser with 'accommodation' profile
+```
+
 ## Code Style Guidelines
 
 ### TypeScript Configuration

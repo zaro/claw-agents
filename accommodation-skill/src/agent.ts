@@ -3,6 +3,7 @@ import { BookingScraper } from './sites/bookingScraper.js';
 import { AgodaScraper } from './sites/agodaScraper.js';
 import { TripScraper } from './sites/tripScraper.js';
 import { BaseScraper, LoginResult, SearchResult, PropertyDetails } from './sites/baseScraper.js';
+import { DEFAULT_PROFILE_NAME } from './config.js';
 
 const SCRAPER_CLASSES: Record<string, new (browserManager: BrowserManager) => BaseScraper> = {
     'booking.com': BookingScraper,
@@ -154,6 +155,6 @@ export class AccommodationAgent {
     }
 }
 
-export async function createAgent(profileName: string = 'accommodation-skill'): Promise<AccommodationAgent> {
+export async function createAgent(profileName: string = DEFAULT_PROFILE_NAME): Promise<AccommodationAgent> {
     return new AccommodationAgent(profileName);
 }
