@@ -147,15 +147,39 @@ export class AgodaScraper extends BaseScraper {
             await this.goto(url);
             await this.page!.waitForTimeout(3000);
 
+            const currentUrl = this.page!.url();
+            const urlObj = new URL(currentUrl);
+            const startDate = urlObj.searchParams.get('checkIn') || '';
+            const endDate = urlObj.searchParams.get('checkOut') || '';
+
             const details = await this.page!.evaluate(() => {
-                const title = document.querySelector('h1')?.textContent?.trim() || '';
-                const location = document.querySelector('[data-element-name="property-address"]')?.textContent?.trim() || '';
-                const price = document.querySelector('[data-element-name="price-summary"]')?.textContent?.trim() || '';
-                
-                return { title, location, price };
+                const title = document.querySelector('h1[data-selenium="hotel-header-name"]')?.textContent?.trim() || '';
+                const location = document.querySelector('[data-selenium="hotel-address-map"]')?.textContent?.trim() || '';
+
+                const roomElements = document.querySelectorAll('[data-selenium="MasterRoom"]');
+                const prices: Array<{ type: string; price: string; currency: string }> = [];
+
+                roomElements.forEach(room => {
+                    const typeEl = room.querySelector('[data-selenium="masterroom-title-name"]');
+                    const type = typeEl?.textContent?.trim() || '';
+
+                    const priceContainer = room.querySelector('[data-selenium="PriceDisplay"]');
+                    if (priceContainer) {
+                        const currencyEl = priceContainer.querySelector('span:first-child');
+                        const priceEl = priceContainer.querySelector('span:last-child');
+                        const currency = currencyEl?.textContent?.trim() || '';
+                        const price = priceEl?.textContent?.trim() || '';
+
+                        if (type && price) {
+                            prices.push({ type, price, currency });
+                        }
+                    }
+                });
+
+                return { title, location, prices };
             });
 
-            return { success: true, ...details, url };
+            return { success: true, ...details, startDate, endDate, url };
         } catch (error) {
             return { success: false, message: error instanceof Error ? error.message : 'Unknown error', url };
         }
