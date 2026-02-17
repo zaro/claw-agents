@@ -52,28 +52,64 @@ export class TripScraper extends BaseScraper {
             await this.goto(this.baseUrl);
             await this.page!.waitForTimeout(2000);
 
-            await this.fill('input[placeholder*="destination"], input[name="keyword"]', location);
-
+            await this.fill('#destinationInput', location);
             await this.page!.waitForTimeout(500);
 
-            const dateInputs = await this.page!.$$('input[type="date"]');
-            if (dateInputs.length >= 2) {
-                await dateInputs[0].fill(startDate);
-                await dateInputs[1].fill(endDate);
+            await this.click('#checkInInput');
+            await this.page!.waitForTimeout(300);
+
+            const checkInDate = new Date(startDate);
+            const checkOutDate = new Date(endDate);
+            const checkInDay = checkInDate.getDate();
+            const checkOutDay = checkOutDate.getDate();
+            const checkInMonth = checkInDate.getMonth();
+            const checkInYear = checkInDate.getFullYear();
+            const checkOutMonth = checkOutDate.getMonth();
+            const checkOutYear = checkOutDate.getFullYear();
+
+            const calendarMonthTitle = await this.page!.locator('.c-calendar-month__title').first().textContent();
+            const monthYearMatch = calendarMonthTitle?.match(/(\w+)\s+(\d{4})/);
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const currentMonth = months.findIndex(m => calendarMonthTitle?.includes(m));
+            const currentYear = monthYearMatch ? parseInt(monthYearMatch[2], 10) : 0;
+
+            let monthDiff = (checkInYear - currentYear) * 12 + (checkInMonth - currentMonth);
+            for (let i = 0; i < Math.abs(monthDiff); i++) {
+                if (monthDiff > 0) {
+                    await this.page!.click('.c-calendar-icon-next');
+                } else {
+                    await this.page!.click('.c-calendar-icon-prev');
+                }
+                await this.page!.waitForTimeout(200);
             }
 
-            await this.click('.search-btn, button[type="submit"]');
+            await this.page!.locator('.c-calendar-month__days li').filter({ hasText: checkInDay.toString() }).first().click();
+            await this.page!.waitForTimeout(200);
+
+            const checkOutMonthDiff = (checkOutYear - checkInYear) * 12 + (checkOutMonth - checkInMonth);
+            if (checkOutMonthDiff > 0) {
+                for (let i = 0; i < checkOutMonthDiff; i++) {
+                    await this.page!.click('.c-calendar-icon-next');
+                    await this.page!.waitForTimeout(200);
+                }
+            }
+
+            await this.page!.locator('.c-calendar-month__days li').filter({ hasText: checkOutDay.toString() }).first().click();
+            await this.page!.waitForTimeout(300);
+
+            await this.click('.tripui-online-btn');
+
             await this.page!.waitForTimeout(3000);
 
-            await this.page!.waitForSelector('.hotel-item, .property-card', { timeout: 10000 });
+            await this.page!.waitForSelector('.hotel-card', { timeout: 10000 });
 
-            const results = await this.page!.$$eval('.hotel-item, .property-card', (cards): SearchResult['results'] => {
+            const results = await this.page!.$$eval('.hotel-card', (cards): SearchResult['results'] => {
                 return cards.slice(0, 5).map(card => {
-                    const title = card.querySelector('.hotel-name, .title')?.textContent?.trim() || '';
-                    const location = card.querySelector('.location, .address')?.textContent?.trim() || '';
-                    const price = card.querySelector('.price, .hotel-price')?.textContent?.trim() || '';
-                    const link = card.querySelector('a')?.href || '';
-                    const rating = card.querySelector('.rating, .score')?.textContent?.trim() || '';
+                    const title = card.querySelector('.hotelName')?.textContent?.trim() || '';
+                    const location = card.querySelector('.position-desc')?.textContent?.trim() || '';
+                    const price = card.querySelector('.price-line .sale')?.textContent?.trim() || '';
+                    const link = (card.querySelector('.hotelName') as HTMLAnchorElement)?.href || '';
+                    const rating = card.querySelector('.comment-score .score')?.textContent?.trim() || '';
                     return { title, location, price, link, rating };
                 });
             });
