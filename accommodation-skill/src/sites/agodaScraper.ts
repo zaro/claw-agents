@@ -56,19 +56,55 @@ export class AgodaScraper extends BaseScraper {
         }
     }
 
+    private parseDate(dateStr: string): Date {
+        return new Date(dateStr);
+    }
+
     async search(location: string, startDate: string, endDate: string): Promise<SearchResult> {
         try {
             await this.goto(this.baseUrl);
             await this.page!.waitForTimeout(2000);
 
-            await this.fill('input[placeholder*="Search"]', location);
+            const start = this.parseDate(startDate);
+            const end = this.parseDate(endDate);
 
+            await this.page!.fill('#textInput', location);
+            await this.page!.waitForTimeout(1000);
+
+            const dropdown = await this.page!.$('[role="option"][data-testid="autosuggest-item"]');
+            if (dropdown) {
+                await dropdown.click();
+                await this.page!.waitForTimeout(500);
+            }
+
+            await this.click('#check-in-box');
+            await this.page!.waitForSelector('[data-selenium-date]', { timeout: 5000 });
+
+            const startDateStr = start.toISOString().split('T')[0];
+            const endDateStr = end.toISOString().split('T')[0];
+
+            await this.click(`[data-selenium-date="${startDateStr}"]`);
+            await this.page!.waitForTimeout(300);
+
+            await this.click(`[data-selenium-date="${endDateStr}"]`);
             await this.page!.waitForTimeout(500);
 
-            await this.click('button[data-selenium="search-button"]');
-            await this.page!.waitForTimeout(3000);
+            const context = this.browserManager.getContext();
+            if (context) {
+                const pagesBefore = context.pages().length;
+                try {
+                   const [newPage] =  await Promise.all([
+                        context.waitForEvent('page', { timeout: 5000 }),
+                        this.click('button[data-element-name="search-button"]'),
+                    ]);
+                    this.page = newPage;
+                    await this.page.waitForLoadState();
+                } catch {
+                    throw new Error("Failed to find tab with search results")
+                }
+            }
 
-            await this.page!.waitForSelector('.PropertyCard', { timeout: 10000 });
+            await this.page!.waitForSelector('.PropertyCard', { timeout: 15000 });
 
             const results = await this.page!.$$eval('.PropertyCard', (cards): SearchResult['results'] => {
                 return cards.slice(0, 5).map(card => {
