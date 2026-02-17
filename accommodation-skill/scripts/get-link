@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import { createAgent } from '../src/index.ts';
+
+async function main() {
+    const { positionals, values } = parseArgs({
+        options: {
+            profile: { type: 'string', short: 'p' },
+        },
+        allowPositionals: true,
+    });
+
+    const profileName = values.profile;
+    const propertyUrl = positionals[0];
+
+    if (!propertyUrl) {
+        console.error('Usage: get-link [-p profile] <propertyUrl>');
+        console.error('Example: get-link -p accommodation "https://www.trip.com/hotel/detail/?..."');
+        process.exit(1);
+    }
+
+    const agent = await createAgent(profileName);
+    const result = await agent.getPropertyDetails(propertyUrl);
+    console.log(JSON.stringify(result, null, 2));
+    await agent.close();
+}
+
+main().catch(console.error);

@@ -20,13 +20,22 @@ export interface PropertyCard {
     rating: string;
 }
 
+export interface RoomPrice {
+    type: string;
+    price: string;
+    currency: string;
+}
+
 export interface PropertyDetails {
     success: boolean;
     title?: string;
     location?: string;
-    price?: string;
+    prices?: RoomPrice[];
+    startDate?: string;
+    endDate?: string;
     url: string;
     message?: string;
+    site?: string;
 }
 
 export abstract class BaseScraper {

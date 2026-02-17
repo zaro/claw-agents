@@ -97,16 +97,41 @@ export class BookingScraper extends BaseScraper {
             await this.goto(url);
             await this.page!.waitForTimeout(3000);
 
+            const currentUrl = this.page!.url();
+            const urlObj = new URL(currentUrl);
+            const checkin = urlObj.searchParams.get('checkin') || '';
+            const checkout = urlObj.searchParams.get('checkout') || '';
+
             const details = await this.page!.evaluate(() => {
-                const title = document.querySelector('h2[data-testid="title"]')?.textContent?.trim() || '';
-                const location = document.querySelector('[data-testid="location"]')?.textContent?.trim() || '';
-                const priceEl = document.querySelector('[data-testid="price-and-discounted-price"]');
-                const price = priceEl?.textContent?.trim() || '';
+                const titleEl = document.querySelector('[data-testid="PropertyHeaderDesktop-wrapper"] h2');
+                const title = titleEl?.textContent?.trim() || '';
+                const locationEl = document.querySelector('[data-testid="PropertyHeaderAddressDesktop-wrapper"] button div');
+                const location = locationEl?.textContent?.trim() || '';
+
+                const rows = document.querySelectorAll('#hprt-table tbody tr');
+                const prices: Array<{ type: string; price: string; currency: string }> = [];
                 
-                return { title, location, price };
+                rows.forEach(row => {
+                    const typeEl = row.querySelector('.hprt-table-cell-roomtype .hprt-roomtype-icon-link');
+                    const type = typeEl?.textContent?.trim() || '';
+                    
+                    const priceEl = row.querySelector('.hprt-table-cell-price .bui-price-display__value');
+                    const priceText = priceEl?.textContent?.trim() || '';
+                    
+                    const match = priceText.match(/([A-Z]{3})\s+(\d+(?:\.\d+)?)/);
+                    if (match && type) {
+                        prices.push({
+                            type,
+                            currency: match[1],
+                            price: match[2]
+                        });
+                    }
+                });
+
+                return { title, location, prices };
             });
 
-            return { success: true, ...details, url };
+            return { success: true, ...details, startDate: checkin, endDate: checkout, url };
         } catch (error) {
             return { success: false, message: error instanceof Error ? error.message : 'Unknown error', url };
         }

@@ -7,8 +7,8 @@ import { BaseScraper } from './sites/baseScraper.ts';
 import { DEFAULT_PROFILE_NAME } from './config.ts';
 
 const SCRAPER_CLASSES: Record<string, new (browserManager: BrowserManager) => BaseScraper> = {
-    // 'booking.com': BookingScraper,
-    // 'agoda.com': AgodaScraper,
+    'booking.com': BookingScraper,
+    'agoda.com': AgodaScraper,
     'trip.com': TripScraper
 };
 
@@ -115,7 +115,10 @@ export class AccommodationAgent {
             return { success: false, message: `Failed to get property details: ${details.message}`, source: { site: sourceSite, url: propertyUrl, title: '', location: '', price: '' }, results: {} };
         }
         
-        const { title, location, price: sourcePrice } = details;
+        const { title, location, prices } = details;
+        const sourcePrice = prices && prices.length > 0 
+            ? `${prices[0].currency} ${prices[0].price}` 
+            : '';
         
         const comparison: ComparisonResult = {
             success: true,
@@ -145,6 +148,28 @@ export class AccommodationAgent {
         }
         
         return comparison;
+    }
+
+    async getPropertyDetails(propertyUrl: string): Promise<PropertyDetails> {
+        await this.initialize();
+        
+        let sourceSite: string | null = null;
+        let sourceScraper: BaseScraper | null = null;
+        
+        for (const [site, scraper] of Object.entries(this.scrapers)) {
+            if (propertyUrl.includes(site)) {
+                sourceSite = site;
+                sourceScraper = scraper;
+                break;
+            }
+        }
+        
+        if (!sourceScraper || !sourceSite) {
+            return { success: false, message: 'Could not identify the site from the URL', url: propertyUrl };
+        }
+
+        const details = await sourceScraper.getPropertyDetails(propertyUrl);
+        return { ...details, site: sourceSite };
     }
 
     async close(): Promise<void> {
