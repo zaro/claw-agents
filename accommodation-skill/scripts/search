@@ -21,6 +21,7 @@ async function main() {
         process.exit(1);
     }
 
+    console.log(`Search in ${location} - ${startDate} to ${endDate}`)
     const agent = await createAgent(profileName);
     const results = await agent.search(location, startDate, endDate);
     console.log(JSON.stringify(results, null, 2));

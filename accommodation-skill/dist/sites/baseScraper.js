@@ -26,6 +26,9 @@ export class BaseScraper {
     async fill(selector, value) {
         await this.page.fill(selector, value);
     }
+    getByText(text, options) {
+        return this.page.getByText(text, options);
+    }
     async typeByPlaceholder(placeholder, value) {
         await this.page?.getByPlaceholder(placeholder).pressSequentially(value);
     }

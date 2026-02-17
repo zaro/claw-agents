@@ -38,15 +38,23 @@ export class BookingScraper extends BaseScraper {
     }
     async search(location, startDate, endDate) {
         try {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+                return { success: false, message: 'Invalid date format', results: [] };
+            }
+            const startDateStr = start.toISOString().split('T')[0];
+            const endDateStr = end.toISOString().split('T')[0];
             await this.goto(this.baseUrl);
             await this.page.waitForTimeout(2000);
             await this.fill('input[name="ss"]', location);
-            await this.page.click('button[data-testid="date-format-field-d2"]');
             await this.page.waitForTimeout(500);
-            await this.fill('input[name="checkin"]', startDate);
-            await this.fill('input[name="checkout"]', endDate);
-            await this.click('button[data-testid="search-button"]');
-            await this.page.waitForTimeout(3000);
+            await this.page.locator('button[data-testid="searchbox-dates-container"]').click();
+            await this.page.waitForTimeout(500);
+            await this.selectDate(startDateStr);
+            await this.selectDate(endDateStr);
+            await this.click('button[type="submit"]');
+            await this.getByText('View all properties').click();
             await this.page.waitForSelector('[data-testid="property-card"]', { timeout: 10000 });
             const results = await this.page.$$eval('[data-testid="property-card"]', (cards) => {
                 return cards.slice(0, 5).map(card => {
@@ -83,5 +91,29 @@ export class BookingScraper extends BaseScraper {
     }
     async searchByPropertyName(name, location, startDate, endDate) {
         return await this.search(location, startDate, endDate);
+    }
+    async selectDate(dateStr) {
+        const targetDate = new Date(dateStr);
+        const targetMonth = targetDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+        const targetDay = targetDate.getDate();
+        const calendar = this.page.locator('[data-testid="searchbox-datepicker-calendar"]');
+        await calendar.waitFor();
+        while (true) {
+            const monthHeader = await calendar.locator('h3').first().textContent();
+            if (monthHeader === targetMonth) {
+                break;
+            }
+            const nextButton = calendar.locator('button[aria-label="Next month"]');
+            if (await nextButton.isVisible()) {
+                await nextButton.click();
+                await this.page.waitForTimeout(300);
+            }
+            else {
+                break;
+            }
+        }
+        const dateCell = calendar.locator(`span[data-date="${dateStr}"]:not([aria-disabled="true"])`);
+        await dateCell.click();
+        await this.page.waitForTimeout(300);
     }
 }

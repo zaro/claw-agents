@@ -1,12 +1,10 @@
 import { BrowserManager } from './browserManager.js';
 import { BookingScraper } from './sites/bookingScraper.js';
-import { AgodaScraper } from './sites/agodaScraper.js';
-import { TripScraper } from './sites/tripScraper.js';
 import { DEFAULT_PROFILE_NAME } from './config.js';
 const SCRAPER_CLASSES = {
     'booking.com': BookingScraper,
-    'agoda.com': AgodaScraper,
-    'trip.com': TripScraper
+    // 'agoda.com': AgodaScraper,
+    // 'trip.com': TripScraper
 };
 export class AccommodationAgent {
     browserManager;
@@ -116,6 +114,6 @@ export class AccommodationAgent {
         this.initialized = false;
     }
 }
-export async function createAgent(profileName = DEFAULT_PROFILE_NAME) {
-    return new AccommodationAgent(profileName);
+export async function createAgent(profileName) {
+    return new AccommodationAgent(profileName ?? DEFAULT_PROFILE_NAME);
 }

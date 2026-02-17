@@ -43,6 +43,9 @@ export declare abstract class BaseScraper {
     }): Promise<void>;
     protected click(selector: string): Promise<void>;
     protected fill(selector: string, value: string): Promise<void>;
+    protected getByText(text: string, options?: {
+        exact?: boolean;
+    }): import("playwright").Locator;
     protected typeByPlaceholder(placeholder: string, value: string): Promise<void>;
     protected typeByAriaLabel(label: string, value: string): Promise<void>;
     protected getText(selector: string): Promise<string | null>;

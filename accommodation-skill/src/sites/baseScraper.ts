@@ -70,6 +70,11 @@ export abstract class BaseScraper {
         await this.page!.fill(selector, value);
     }
 
+    protected getByText(text: string, options?:{exact?: boolean;} ){
+        return this.page!.getByText(text, options);
+    }
+
+
     protected async typeByPlaceholder(placeholder: string, value: string): Promise<void> {
         await this.page?.getByPlaceholder(placeholder).pressSequentially(value);
     }

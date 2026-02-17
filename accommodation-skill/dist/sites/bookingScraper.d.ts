@@ -8,4 +8,5 @@ export declare class BookingScraper extends BaseScraper {
     search(location: string, startDate: string, endDate: string): Promise<SearchResult>;
     getPropertyDetails(url: string): Promise<PropertyDetails>;
     searchByPropertyName(name: string, location: string, startDate: string, endDate: string): Promise<SearchResult>;
+    private selectDate;
 }

@@ -7,8 +7,8 @@ import { DEFAULT_PROFILE_NAME } from './config.js';
 
 const SCRAPER_CLASSES: Record<string, new (browserManager: BrowserManager) => BaseScraper> = {
     'booking.com': BookingScraper,
-    'agoda.com': AgodaScraper,
-    'trip.com': TripScraper
+    // 'agoda.com': AgodaScraper,
+    // 'trip.com': TripScraper
 };
 
 export interface ComparisonResult {

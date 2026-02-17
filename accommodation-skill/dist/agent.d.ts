@@ -23,4 +23,4 @@ export declare class AccommodationAgent {
     compare(propertyUrl: string): Promise<ComparisonResult>;
     close(): Promise<void>;
 }
-export declare function createAgent(profileName?: string): Promise<AccommodationAgent>;
+export declare function createAgent(profileName?: string | undefined): Promise<AccommodationAgent>;
