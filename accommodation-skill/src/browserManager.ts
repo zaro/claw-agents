@@ -1,7 +1,8 @@
-import { chromium, Browser, BrowserContext, LaunchOptions } from 'playwright';
+import { chromium  } from 'playwright';
+import type { Browser  ,BrowserContext, LaunchOptions} from 'playwright';
 import fs from 'fs';
 import path from 'path';
-import { DEFAULT_PROFILE_NAME } from './config.js';
+import { DEFAULT_PROFILE_NAME } from './config.ts';
 
 const PROFILES_DIR = path.join(process.cwd(), 'profiles');
 

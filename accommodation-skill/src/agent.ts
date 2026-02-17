@@ -1,9 +1,10 @@
-import { BrowserManager } from './browserManager.js';
-import { BookingScraper } from './sites/bookingScraper.js';
-import { AgodaScraper } from './sites/agodaScraper.js';
-import { TripScraper } from './sites/tripScraper.js';
-import { BaseScraper, LoginResult, SearchResult, PropertyDetails } from './sites/baseScraper.js';
-import { DEFAULT_PROFILE_NAME } from './config.js';
+import { BrowserManager } from './browserManager.ts';
+import { BookingScraper } from './sites/bookingScraper.ts';
+import { AgodaScraper } from './sites/agodaScraper.ts';
+import { TripScraper } from './sites/tripScraper.ts';
+import type {  LoginResult, SearchResult, PropertyDetails } from './sites/baseScraper.ts';
+import { BaseScraper } from './sites/baseScraper.ts';
+import { DEFAULT_PROFILE_NAME } from './config.ts';
 
 const SCRAPER_CLASSES: Record<string, new (browserManager: BrowserManager) => BaseScraper> = {
     'booking.com': BookingScraper,

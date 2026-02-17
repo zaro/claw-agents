@@ -1,5 +1,6 @@
-import { BaseScraper, LoginResult, SearchResult, PropertyDetails } from './baseScraper.js';
-import { BrowserManager } from '../browserManager.js';
+import type {  LoginResult, SearchResult, PropertyDetails } from './baseScraper.ts';
+import { BaseScraper } from './baseScraper.ts';
+import { BrowserManager } from '../browserManager.ts';
 
 export class TripScraper extends BaseScraper {
     constructor(browserManager: BrowserManager) {

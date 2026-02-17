@@ -1,5 +1,5 @@
-import { Page } from 'playwright';
-import { BrowserManager } from '../browserManager.js';
+import type { Page } from 'playwright';
+import { BrowserManager } from '../browserManager.ts';
 
 export interface LoginResult {
     success: boolean;
