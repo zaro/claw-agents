@@ -106,15 +106,34 @@ export class AgodaScraper extends BaseScraper {
 
             await this.page!.waitForSelector('.PropertyCard', { timeout: 15000 });
 
+            // Need to scroll so that list is populated
+            await this.page!.evaluate(() => {
+                window.scrollTo(0, 500);
+            });
+            await this.page!.waitForTimeout(2000);
+            await this.page!.evaluate(() => {
+                window.scrollTo(0, 900);
+            });
+            await this.page!.waitForTimeout(2000);
+
             const results = await this.page!.$$eval('.PropertyCard', (cards): SearchResult['results'] => {
-                return cards.slice(0, 5).map(card => {
-                    const title = card.querySelector('.PropertyCard__title')?.textContent?.trim() || '';
-                    const location = card.querySelector('.PropertyCard__location')?.textContent?.trim() || '';
-                    const price = card.querySelector('.PropertyCard__price')?.textContent?.trim() || '';
-                    const link = card.querySelector('a')?.href || '';
-                    const rating = card.querySelector('.PropertyCard__rating')?.textContent?.trim() || '';
-                    return { title, location, price, link, rating };
-                });
+                const validCards = cards
+                    .map(card => {
+                        const title = card.querySelector('h3[data-selenium="hotel-name"]')?.textContent?.trim() || '';
+                        const location = card.querySelector('[data-selenium="area-city-text"]')?.textContent?.trim() || '';
+                        const priceEl = card.querySelector('[data-selenium="display-price"]');
+                        const currencyEl = card.querySelector('[data-selenium="hotel-currency"]');
+                        const price = priceEl && currencyEl 
+                            ? `${currencyEl.textContent?.trim() || ''} ${priceEl.textContent?.trim() || ''}`
+                            : '';
+                        const linkEl = card.querySelector('a.PropertyCard__Link') as HTMLAnchorElement | null;
+                        const link = linkEl?.href || '';
+                        const ratingEl = card.querySelector('[data-selenium="property-card-review"]');
+                        const rating = ratingEl?.textContent?.trim() || '';
+                        return { title, location, price, link, rating };
+                    })
+                    .filter(result => result.title && result.link);
+                return validCards.slice(0, 5);
             });
 
             return { success: true, results };

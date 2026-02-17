@@ -31,7 +31,7 @@ export class BrowserManager {
 
         const contextOptions = {
             userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            viewport: { width: 1280, height: 720 },
+            viewport: { width: 1440, height: 900 },
             locale: 'en-US',
             timezoneId: 'America/New_York',
             ...options
