@@ -165,6 +165,6 @@ export class TripScraper extends BaseScraper {
     }
 
     async searchByPropertyName(name: string, location: string, startDate: string, endDate: string): Promise<SearchResult> {
-        return await this.search(location, startDate, endDate);
+        return await this.search(name, startDate, endDate);
     }
 }

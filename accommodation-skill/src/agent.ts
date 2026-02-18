@@ -7,9 +7,9 @@ import { BaseScraper } from './sites/baseScraper.ts';
 import { DEFAULT_PROFILE_NAME } from './config.ts';
 
 const SCRAPER_CLASSES: Record<string, new (browserManager: BrowserManager) => BaseScraper> = {
-    'booking.com': BookingScraper,
+    // 'booking.com': BookingScraper,
     'agoda.com': AgodaScraper,
-    'trip.com': TripScraper
+    // 'trip.com': TripScraper
 };
 
 export interface ComparisonResult {

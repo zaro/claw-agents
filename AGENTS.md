@@ -8,7 +8,7 @@ This is a TypeScript project using Playwright for browser automation. It provide
 
 ### Build & Type Checking
 ```bash
-npm run build        # Compile TypeScript to dist/
+npm run build        # Doesn't emit, modern Node runs ts directly
 npm run typecheck    # Type-check without emitting
 ```
 
@@ -142,7 +142,6 @@ accommodation-skill/
 │   ├── search             # Search accommodations
 │   └── compare            # Compare property across sites
 ├── profiles/              # Browser profiles (gitignored)
-├── dist/                  # Compiled output
 ├── package.json
 └── tsconfig.json
 ```

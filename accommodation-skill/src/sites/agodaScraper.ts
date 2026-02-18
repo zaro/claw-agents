@@ -71,13 +71,22 @@ export class AgodaScraper extends BaseScraper {
             await this.page!.fill('#textInput', location);
             await this.page!.waitForTimeout(1000);
 
-            const dropdown = await this.page!.$('[role="option"][data-testid="autosuggest-item"]');
-            if (dropdown) {
-                await dropdown.click();
-                await this.page!.waitForTimeout(500);
+            const dropDownSelectors=[
+                `[role="option"][data-text="${location}"]`,
+                `[role="option"][data-testid="topDestinationListItem"]`,
+            ]
+            for(const dropdownSelector of dropDownSelectors){
+                const dropdown = await this.page!.$(dropdownSelector);
+                if (dropdown) {
+                    await dropdown.click();
+                    await this.page!.waitForTimeout(500);
+                    break;
+                }
             }
 
             await this.click('#check-in-box');
+            await this.page!.waitForTimeout(300);
+
             await this.page!.waitForSelector('[data-selenium-date]', { timeout: 5000 });
 
             const startDateStr = start.toISOString().split('T')[0];
@@ -186,6 +195,6 @@ export class AgodaScraper extends BaseScraper {
     }
 
     async searchByPropertyName(name: string, location: string, startDate: string, endDate: string): Promise<SearchResult> {
-        return await this.search(location, startDate, endDate);
+        return await this.search(name, startDate, endDate);
     }
 }

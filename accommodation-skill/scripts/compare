@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { createAgent } from '../dist/index.js';
+import { createAgent } from '../src/index.ts';
 
 async function main() {
     const { positionals, values } = parseArgs({
