@@ -105,4 +105,14 @@ export abstract class BaseScraper {
         await this.page!.goto(url, { waitUntil: 'networkidle' });
         await this.page!.bringToFront();
     }
+
+    protected normalizeCurrency(currency: string){
+        if(currency ==='€'){
+            return 'EUR';
+        }
+        if(currency ==='$'){
+            return 'USD';
+        }
+        return currency;
+    }
 }

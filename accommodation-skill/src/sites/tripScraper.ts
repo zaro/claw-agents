@@ -1,4 +1,4 @@
-import type {  LoginResult, SearchResult, PropertyDetails } from './baseScraper.ts';
+import type { LoginResult, SearchResult, PropertyDetails, RoomPrice } from './baseScraper.ts';
 import { BaseScraper } from './baseScraper.ts';
 import { BrowserManager } from '../browserManager.ts';
 
@@ -125,15 +125,40 @@ export class TripScraper extends BaseScraper {
             await this.goto(url);
             await this.page!.waitForTimeout(3000);
 
-            const details = await this.page!.evaluate(() => {
-                const title = document.querySelector('h1, .hotel-name')?.textContent?.trim() || '';
-                const location = document.querySelector('.address, .location')?.textContent?.trim() || '';
-                const price = document.querySelector('.price, .hotel-price')?.textContent?.trim() || '';
-                
-                return { title, location, price };
-            });
+            const currentUrl = this.page!.url();
+            const urlObj = new URL(currentUrl);
+            const checkIn = urlObj.searchParams.get('checkin') || '';
+            const checkOut = urlObj.searchParams.get('checkout') || '';
 
-            return { success: true, ...details, url };
+
+            const details = await this.page!.evaluate(() => {
+                const title = document.querySelector('#trip_main_content h1')?.textContent?.trim() || '';
+                const locationElement = document.querySelector('#trip_main_content span[aria-hidden=true]');
+                const location = locationElement?.textContent?.trim() || '';
+
+                const roomCards = document.querySelectorAll('[class^="commonRoomCard"]');
+                const prices: { type: string; price: string; currency: string }[] = [];
+
+                roomCards.forEach(card => {
+                    const roomType = card.querySelector('[class^="commonRoomCard-title"]')?.textContent?.trim() || '';
+                    const priceElement = card.querySelector('[class^="saleRoomItemBox-priceBox-displayPrice"]');
+                    const priceText = priceElement?.textContent?.trim() || '';
+
+                    if (roomType && priceText) {
+                        const currencyMatch = priceText.match(/[^0-9.]+/);
+                        const priceMatch = priceText.match(/[0-9.]+/);
+                        prices.push({
+                            type: roomType,
+                            price: priceMatch ? priceMatch[0] : '',
+                            currency: currencyMatch ? currencyMatch[0].trim() : ''
+                        });
+                    }
+                });
+
+                return { title, location, prices };
+            });
+            details.prices = details.prices.map(e => ({...e, currency: this.normalizeCurrency(e.currency)}));
+            return { success: true, ...details, startDate: checkIn, endDate: checkOut, url };
         } catch (error) {
             return { success: false, message: error instanceof Error ? error.message : 'Unknown error', url };
         }
