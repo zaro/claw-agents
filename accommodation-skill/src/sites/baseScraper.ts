@@ -71,8 +71,8 @@ export abstract class BaseScraper {
         await this.page!.waitForSelector(selector, { state: 'visible', timeout: 10000, ...options });
     }
 
-    protected async click(selector: string): Promise<void> {
-        await this.page!.click(selector);
+    protected async click(selector: string, options?: {delay?: number| undefined}): Promise<void> {
+        await this.page!.click(selector, options);
     }
 
     protected async fill(selector: string, value: string): Promise<void> {
@@ -102,7 +102,7 @@ export abstract class BaseScraper {
     }
 
     protected async goto(url: string): Promise<void> {
-        await this.page!.goto(url, { waitUntil: 'networkidle' });
+        await this.page!.goto(url, { waitUntil: 'domcontentloaded' });
         await this.page!.bringToFront();
     }
 

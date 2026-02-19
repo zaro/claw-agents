@@ -7,8 +7,8 @@ import { BaseScraper } from './sites/baseScraper.ts';
 import { DEFAULT_PROFILE_NAME } from './config.ts';
 
 const SCRAPER_CLASSES: Record<string, new (browserManager: BrowserManager) => BaseScraper> = {
-    // 'booking.com': BookingScraper,
-    'agoda.com': AgodaScraper,
+    'booking.com': BookingScraper,
+    // 'agoda.com': AgodaScraper,
     // 'trip.com': TripScraper
 };
 
@@ -20,6 +20,8 @@ export interface ComparisonResult {
         title: string;
         location: string;
         price: string;
+        startDate?: string;
+        endDate?: string;
     };
     results: Record<string, SearchResult>;
     message?: string;
@@ -115,7 +117,7 @@ export class AccommodationAgent {
             return { success: false, message: `Failed to get property details: ${details.message}`, source: { site: sourceSite, url: propertyUrl, title: '', location: '', price: '' }, results: {} };
         }
         
-        const { title, location, prices } = details;
+        const { title, location, prices, startDate, endDate } = details;
         const sourcePrice = prices && prices.length > 0 
             ? `${prices[0].currency} ${prices[0].price}` 
             : '';
@@ -127,16 +129,42 @@ export class AccommodationAgent {
                 url: propertyUrl,
                 title: title || '',
                 location: location || '',
-                price: sourcePrice || ''
+                price: sourcePrice || '',
+                startDate, 
+                endDate,
+                
             },
             results: {}
         };
+
+        if(!startDate || !endDate){
+            return {
+                success: false,
+                source: {
+                    site: sourceSite,
+                    url: propertyUrl,
+                    title: title || '',
+                    location: location || '',
+                    price: sourcePrice || '',
+                    startDate, 
+                    endDate,
+                    
+                },
+                results: {
+                    all: {
+                        success: false,
+                        results: [],
+                        message: 'Invalid Dates',
+                    }
+                }
+            };
+        }
         
         for (const [site, scraper] of Object.entries(this.scrapers)) {
             if (site === sourceSite) continue;
             
             try {
-                const searchResults = await scraper.searchByPropertyName(title || '', location || '', '', '');
+                const searchResults = await scraper.searchByPropertyName(title || '', location || '', startDate, endDate);
                 comparison.results[site] = searchResults;
             } catch (error) {
                 comparison.results[site] = { 

@@ -84,8 +84,7 @@ export class AgodaScraper extends BaseScraper {
                 }
             }
 
-            await this.click('#check-in-box');
-            await this.page!.waitForTimeout(300);
+            await this.click('#check-in-box', {delay: 50 + 50*Math.random()});
 
             await this.page!.waitForSelector('[data-selenium-date]', { timeout: 5000 });
 
@@ -109,7 +108,7 @@ export class AgodaScraper extends BaseScraper {
                     this.page = newPage;
                     await this.page.waitForLoadState();
                 } catch {
-                    throw new Error("Failed to find tab with search results")
+                    
                 }
             }
 

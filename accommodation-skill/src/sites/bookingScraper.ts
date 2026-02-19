@@ -1,6 +1,7 @@
 import type {  LoginResult, SearchResult, PropertyDetails } from './baseScraper.ts';
 import { BaseScraper } from './baseScraper.ts';
 import { BrowserManager } from '../browserManager.ts';
+import type { Locator } from 'playwright';
 
 export class BookingScraper extends BaseScraper {
     LOGIN_BUTTON_SELECTOR = 'a[data-testid="header-sign-in-button"]';
@@ -62,16 +63,30 @@ export class BookingScraper extends BaseScraper {
             await this.page!.waitForTimeout(2000);
 
             await this.fill('input[name="ss"]', location);
-            await this.page!.waitForTimeout(500);
+            // await this.page!.waitForTimeout(500);
+
+            try {
+                const autocomplete0 = this.page!.locator('li#autocomplete-result-0');
+                await autocomplete0.waitFor({ timeout: 2000});
+                await autocomplete0.click();
+            } catch{
+            }
 
             await this.page!.locator('button[data-testid="searchbox-dates-container"]').click();
             await this.page!.waitForTimeout(500);
 
-            await this.selectDate(startDateStr);
-            await this.selectDate(endDateStr);
+            const calendar = this.page!.locator('[data-testid="searchbox-datepicker-calendar"]');
+            await calendar.waitFor();
+
+            await this.selectDate(startDateStr, calendar);
+            await this.selectDate(endDateStr, calendar);
 
             await this.click('button[type="submit"]');
-            await this.getByText('View all properties').click();
+            try{
+            await this.getByText('View all properties').click({timeout: 5000});
+            }catch{
+
+            }
 
             await this.page!.waitForSelector('[data-testid="property-card"]', { timeout: 10000 });
 
@@ -141,13 +156,10 @@ export class BookingScraper extends BaseScraper {
         return await this.search(name, startDate, endDate);
     }
 
-    private async selectDate(dateStr: string): Promise<void> {
+    private async selectDate(dateStr: string, calendar: Locator): Promise<void> {
         const targetDate = new Date(dateStr);
         const targetMonth = targetDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
         const targetDay = targetDate.getDate();
-
-        const calendar = this.page!.locator('[data-testid="searchbox-datepicker-calendar"]');
-        await calendar.waitFor();
 
         while (true) {
             const monthHeader = await calendar.locator('h3').first().textContent();
