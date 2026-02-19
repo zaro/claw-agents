@@ -8,8 +8,8 @@ import { DEFAULT_PROFILE_NAME } from './config.ts';
 
 const SCRAPER_CLASSES: Record<string, new (browserManager: BrowserManager) => BaseScraper> = {
     'booking.com': BookingScraper,
-    // 'agoda.com': AgodaScraper,
-    // 'trip.com': TripScraper
+    'agoda.com': AgodaScraper,
+    'trip.com': TripScraper
 };
 
 export interface ComparisonResult {
@@ -165,7 +165,17 @@ export class AccommodationAgent {
             
             try {
                 const searchResults = await scraper.searchByPropertyName(title || '', location || '', startDate, endDate);
-                comparison.results[site] = searchResults;
+                
+                const normalizedName = (title || '').toLowerCase().trim();
+                const matchingResults = searchResults.results.filter(property => 
+                    property.title.toLowerCase().includes(normalizedName) ||
+                    normalizedName.includes(property.title.toLowerCase())
+                );
+                
+                comparison.results[site] = {
+                    success: true,
+                    results: searchResults.results
+                };
             } catch (error) {
                 comparison.results[site] = { 
                     success: false, 

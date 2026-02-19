@@ -127,20 +127,20 @@ export class AgodaScraper extends BaseScraper {
             const results = await this.page!.$$eval('.PropertyCard', (cards): SearchResult['results'] => {
                 const validCards = cards
                     .map(card => {
-                        const title = card.querySelector('h3[data-selenium="hotel-name"]')?.textContent?.trim() || '';
+                        const title = card.querySelector('[data-selenium="hotel-name"]')?.textContent?.trim() || '';
                         const location = card.querySelector('[data-selenium="area-city-text"]')?.textContent?.trim() || '';
                         const priceEl = card.querySelector('[data-selenium="display-price"]');
                         const currencyEl = card.querySelector('[data-selenium="hotel-currency"]');
                         const price = priceEl && currencyEl 
                             ? `${currencyEl.textContent?.trim() || ''} ${priceEl.textContent?.trim() || ''}`
                             : '';
-                        const linkEl = card.querySelector('a.PropertyCard__Link') as HTMLAnchorElement | null;
+                        const linkEl = card.querySelector('a.PropertyCard__Link, a[class^="TextLink__TextLinkStyled"]') as HTMLAnchorElement | null;
                         const link = linkEl?.href || '';
                         const ratingEl = card.querySelector('[data-selenium="property-card-review"]');
                         const rating = ratingEl?.textContent?.trim() || '';
                         return { title, location, price, link, rating };
                     })
-                    .filter(result => result.title && result.link);
+                    .filter(result => result.title || result.link);
                 return validCards.slice(0, 5);
             });
 
